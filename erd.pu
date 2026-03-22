@@ -1,0 +1,64 @@
+@startuml
+!define primary_key(x) <b><color:#D35400><&key></color> x</b>
+!define foreign_key(x) <b><color:#7F8C8D><&key></color> x</b>
+!define column(x) <color:#2C3E50><&media-record></color> x
+!define table(x) entity x << (T, white) >>
+
+hide circle
+skinparam class {
+    BackgroundColor White
+    BorderColor #2980B9
+    ArrowColor #2C3E50
+}
+
+table(persons) {
+  primary_key(id): BIGINT <<PK>> <<AUTO_INC>>
+  --
+  column(email): VARCHAR(255) <<UNIQUE>>
+  column(password): VARCHAR(255)
+  column(role): VARCHAR(50)
+  column(name): VARCHAR(255)
+  column(dob): DATE
+  column(gender): VARCHAR(10)
+  column(address): VARCHAR(255)
+  column(phone): VARCHAR(20)
+}
+
+table(employees) {
+  primary_key(foreign_key(id)): BIGINT <<PK>> <<FK>>
+  --
+  column(employee_code): VARCHAR(50) <<UNIQUE>>
+  column(base_salary): DOUBLE
+  column(hire_date): DATE
+  column(department): VARCHAR(100)
+}
+
+table(lecturers) {
+  primary_key(foreign_key(id)): BIGINT <<PK>> <<FK>>
+  --
+  column(title): VARCHAR(100)
+  column(courses): VARCHAR(255)
+}
+
+table(admin_staff) {
+  primary_key(foreign_key(id)): BIGINT <<PK>> <<FK>>
+  --
+  column(position): VARCHAR(100)
+}
+
+' Định nghĩa các mối quan hệ (1-to-1 Inheritance)
+persons "1" ||--|| "0..1" employees : " Kế thừa (Inherits)"
+employees "1" ||--|| "0..1" lecturers : " Kế thừa (IS-A)"
+employees "1" ||--|| "0..1" admin_staff : " Kế thừa (IS-A)"
+
+note right of persons
+  Bảng gốc chứa
+  thông tin định danh
+  và Auth (UserDetails)
+end note
+
+note right of lecturers
+  Chỉ chứa các cột
+  đặc thù của Giảng viên
+end note
+@enduml

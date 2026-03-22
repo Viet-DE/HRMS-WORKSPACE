@@ -1,0 +1,41 @@
+@startuml
+autonumber
+actor Admin
+participant "React Frontend" as FE
+participant "JwtAuthFilter" as Filter
+participant "AuthController" as Auth
+participant "EmployeeController" as EmpCtrl
+participant "EmployeeService" as EmpSvc
+participant "EmployeeRepository" as Repo
+database "MySQL (Joined Tables)" as DB
+
+== Luồng 1: Xác thực & Cấp phát JWT ==
+Admin -> FE : Nhập Email & Password
+FE -> Auth : POST /api/auth/login
+Auth -> Repo : findByEmail(email)
+Repo --> Auth : Person Entity
+Auth -> Auth : DaoAuthProvider băm & so khớp BCrypt
+Auth -> Auth : JwtService tạo Token (chứa Role)
+Auth --> FE : 200 OK + JWT Token
+FE -> FE : Lưu LocalStorage / AuthContext
+
+== Luồng 2: Thêm mới Cán bộ Đa hình ==
+Admin -> FE : Điền Form (chọn Lecturer)
+FE -> Filter : POST /api/employees\n[Header: Bearer {JWT}]
+Filter -> Filter : Parse Token & Xác thực chữ ký
+Filter -> Filter : Cấp quyền (SecurityContextHolder)
+Filter -> EmpCtrl : Forward Request (Do có ROLE_ADMIN)
+EmpCtrl -> EmpSvc : createEmployee(EmployeeDto)
+EmpSvc -> EmpSvc : Factory logic:\nKhởi tạo new Lecturer() từ DTO
+EmpSvc -> Repo : save(lecturerEntity)
+
+note right of Repo: Hibernate tự động tách lệnh INSERT\nchiến lược InheritanceType.JOINED
+Repo -> DB : INSERT INTO persons (email, pass...)
+Repo -> DB : INSERT INTO employees (id, code, salary...)
+Repo -> DB : INSERT INTO lecturers (id, title, courses...)
+DB --> Repo : Trả về kết quả
+Repo --> EmpSvc : Entity đã lưu
+EmpSvc --> EmpCtrl : Response
+EmpCtrl --> FE : 200 OK
+FE --> Admin : Alert "Thành công" & Refresh List
+@enduml

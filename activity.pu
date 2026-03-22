@@ -1,0 +1,51 @@
+@startuml
+|Admin (React Frontend)|
+start
+:Click "Thêm mới Nhân sự";
+:Chọn "Phân loại" (Lecturer / AdminStaff);
+if (Loại nhân sự là gì?) then (Lecturer)
+    :Hiển thị UI: Chức danh, Các môn dạy;
+else (AdminStaff)
+    :Hiển thị UI: Vị trí công tác;
+endif
+:Điền thông tin và Submit Form;
+
+|Spring Security (Filter Chain)|
+:Bắt Request POST /api/employees;
+:Kiểm tra JWT trong Header;
+if (Token hợp lệ?) then (Yes)
+    if (User có ROLE_ADMIN?) then (Yes)
+        
+        |Backend (Controller & Service)|
+        :Map JSON payload sang EmployeeDto;
+        :Khởi tạo đối tượng tương ứng\n(new Lecturer() / new AdminStaff());
+        :Gọi Repository.save(entity);
+        
+        |Database (MySQL)|
+        :Thực thi lệnh SQL INSERT;
+        if (Lỗi Unique Constraint?) then (Trùng Email / Mã NV hoặc Null)
+            |Backend (Controller & Service)|
+            :GlobalExceptionHandler bắt lỗi\nDataIntegrityViolationException;
+            :Đóng gói Response báo lỗi Tiếng Việt;
+            |Admin (React Frontend)|
+            :Alert: "❌ Hệ thống từ chối: [Chi tiết lỗi]";
+            stop
+        else (Thành công)
+            |Backend (Controller & Service)|
+            :Lưu thành công, trả về HTTP 200 OK;
+            |Admin (React Frontend)|
+            :Alert: "✅ Thêm nhân viên thành công!";
+            :Gửi request GET /api/employees mới;
+            :Render lại Bảng dữ liệu Đa hình;
+            stop
+        endif
+    else (No)
+        |Spring Security (Filter Chain)|
+        :Trả về HTTP 403 Forbidden;
+        stop
+    endif
+else (No)
+    :Trả về HTTP 401 Unauthorized;
+    stop
+endif
+@enduml

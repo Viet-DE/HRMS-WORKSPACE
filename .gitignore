@@ -1,0 +1,30 @@
+# ===============
+# Spring Boot / Java
+# ===============
+hrms-backend/target/
+hrms-backend/.mvn/
+hrms-backend/mvnw
+hrms-backend/mvnw.cmd
+*.class
+*.jar
+*.war
+
+# ===============
+# React / Node.js
+# ===============
+hrms-frontend/node_modules/
+hrms-frontend/dist/
+hrms-frontend/.eslintcache
+
+# ===============
+# IDEs / OS files
+# ===============
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# ===============
+# Environment variables (Nếu sau này bạn dùng .env)
+# ===============
+.env

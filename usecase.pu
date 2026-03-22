@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Employee\n(ROLE_EMPLOYEE)" as Emp
+actor "Admin\n(ROLE_ADMIN)" as Admin
+
+Admin -|> Emp : <<extends>>
+
+rectangle "Phenikaa HRMS System" {
+  usecase "Đăng nhập hệ thống (JWT)" as UC_Login
+  usecase "Xem Dashboard cá nhân" as UC_Dashboard
+  usecase "Xem danh sách nhân sự đa hình" as UC_ViewList
+  usecase "Lọc dữ liệu động (Dynamic Filter)" as UC_Filter
+  usecase "Thêm mới nhân sự (Polymorphic)" as UC_Add
+  usecase "Bắt lỗi hệ thống (Exception Handling)" as UC_Error
+}
+
+Emp --> UC_Login
+Emp --> UC_Dashboard
+Emp --> UC_ViewList
+Emp --> UC_Filter
+
+Admin --> UC_Add
+
+UC_Dashboard .> UC_Login : <<include>>
+UC_ViewList .> UC_Login : <<include>>
+UC_Add .> UC_Login : <<include>>
+UC_Add <.. UC_Error : <<extend>>
+@enduml

@@ -1,0 +1,47 @@
+@startuml
+skinparam node {
+  BackgroundColor White
+  BorderColor #2C3E50
+  FontColor #2C3E50
+}
+skinparam component {
+  BackgroundColor #ECF0F1
+  BorderColor #34495E
+}
+skinparam databaseBackgroundColor #ECF0F1
+
+node "Presentation Tier (Frontend)" as Tier1 {
+  component "React SPA\n(Vite + TypeScript)" as React {
+    [Auth Context\n(Quản lý State)]
+    [Polymorphic Form & Grid]
+    [Axios Client]
+  }
+}
+
+node "Application Tier (Backend)" as Tier2 {
+  component "Spring Boot (Tomcat Server)" as Boot {
+    [Security Filter Chain\n(JWT Validation)] as Filter
+    [REST Controllers\n(API Endpoints)] as Controllers
+    [Service Layer\n(Business Logic & Factory)] as Services
+    [Data Access Layer\n(Spring Data JPA)] as Repos
+    
+    Filter .down.> Controllers : "Request (If Authorized)"
+    Controllers .down.> Services
+    Services .down.> Repos
+  }
+}
+
+node "Data Tier (Database)" as Tier3 {
+  database "MySQL 8.0" as DB {
+    [HRMS Relational Tables]
+  }
+}
+
+' Các đường nối mạng
+[Axios Client] ==right==> Filter : " HTTP / RESTful API\n (JSON Payload + Bearer JWT)"
+Repos ==right==> [HRMS Relational Tables] : " TCP/IP : 3306\n (JDBC / SQL Statements)"
+
+note top of Tier1 : Chạy trên Cổng 80\n(Container: hrms_frontend)
+note top of Tier2 : Chạy trên Cổng 8080\n(Container: hrms_backend)
+note top of Tier3 : Chạy trên Cổng 3306\n(Container: hrms_mysql)
+@enduml

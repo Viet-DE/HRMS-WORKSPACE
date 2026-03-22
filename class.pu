@@ -1,0 +1,61 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+
+package "org.springframework.security.core.userdetails" {
+    interface UserDetails {
+        + getAuthorities(): Collection<? extends GrantedAuthority>
+        + getPassword(): String
+        + getUsername(): String
+        + isAccountNonExpired(): boolean
+        + isAccountNonLocked(): boolean
+        + isCredentialsNonExpired(): boolean
+        + isEnabled(): boolean
+    }
+}
+
+package "com.university.hrms.entity" {
+    enum Role {
+        ROLE_ADMIN
+        ROLE_EMPLOYEE
+        ROLE_HR
+    }
+
+    abstract class Person <<@Entity>> <<@Inheritance(JOINED)>> {
+        - id: Long
+        - name: String
+        - email: String <<unique>>
+        - password: String <<@JsonIgnore>>
+        - dob: LocalDate
+        - gender: String
+        - address: String
+        - phone: String
+        - role: Role
+        + getAuthorities(): Collection
+        + getUsername(): String
+    }
+
+    class Employee <<@Entity>> {
+        - employeeCode: String <<unique>>
+        - hireDate: LocalDate
+        - baseSalary: Double
+        - department: String
+        + getType(): String <<@Transient, @JsonProperty>>
+    }
+
+    class Lecturer <<@Entity>> {
+        - title: String
+        - courses: List<String>
+    }
+
+    class AdminStaff <<@Entity>> {
+        - position: String
+    }
+}
+
+UserDetails <|.. Person
+Person *-right- Role : "has" >
+Person <|-- Employee
+Employee <|-- Lecturer
+Employee <|-- AdminStaff
+@enduml

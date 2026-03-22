@@ -1,0 +1,52 @@
+@startuml
+skinparam rectangle {
+    BackgroundColor #F8F9FA
+    BorderColor #343A40
+}
+skinparam map {
+    BackgroundColor White
+}
+
+rectangle "1. SINGLE_TABLE (Chiến lược Bảng đơn)" {
+  map "Bảng EMPLOYEE_ALL" as ST {
+    id => Khóa chính
+    DTYPE => "LECTURER" hoặc "ADMIN" (Cột nhận diện)
+    name => (Thuộc tính chung)
+    title => (Của Giảng viên - Dễ bị NULL)
+    position => (Của Hành chính - Dễ bị NULL)
+  }
+}
+
+rectangle "2. TABLE_PER_CLASS (Chiến lược Bảng theo lớp)" {
+  map "Bảng LECTURERS" as TPC1 {
+    id => Khóa chính
+    name => (Thuộc tính chung)
+    title => (Thuộc tính đặc thù)
+  }
+  map "Bảng ADMIN_STAFF" as TPC2 {
+    id => Khóa chính
+    name => (Thuộc tính chung)
+    position => (Thuộc tính đặc thù)
+  }
+}
+
+rectangle "3. JOINED (Chiến lược Bảng kết hợp - Áp dụng trong đồ án)" {
+  map "Bảng EMPLOYEES (Bảng Cha)" as JT1 {
+    id => Khóa chính
+    name => (Thuộc tính chung)
+  }
+  map "Bảng LECTURERS (Bảng Con)" as JT2 {
+    emp_id => Khóa chính & Khóa ngoại
+    title => (Thuộc tính đặc thù)
+  }
+  map "Bảng ADMIN_STAFF (Bảng Con)" as JT3 {
+    emp_id => Khóa chính & Khóa ngoại
+    position => (Thuộc tính đặc thù)
+  }
+  JT1 ||--|| JT2 : " JOIN"
+  JT1 ||--|| JT3 : " JOIN"
+}
+
+ST -[hidden]down- TPC1
+TPC1 -[hidden]down- JT1
+@enduml
